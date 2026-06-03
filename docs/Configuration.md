@@ -40,6 +40,7 @@
 		+ [job_env](#job_env)
 		+ [server_comm_use_hostnames](#server_comm_use_hostnames)
 		+ [web_direct_connect](#web_direct_connect)
+		+ [web_base_path](#web_base_path)
 		+ [web_socket_use_hostnames](#web_socket_use_hostnames)
 		+ [socket_io_transports](#socket_io_transports)
 		+ [remote_server_port](#remote_server_port)
@@ -329,6 +330,12 @@ When this property is set to `false` (which is the default), the Cronicle Web UI
 If you set this parameter to `true`, then the Cronicle web application will connect *directly* to your individual Cronicle servers.  This is more for multi-server configurations, especially when running behind a [load balancer](Setup.md#load-balancers) with multiple backup servers.  The Web UI must always connect to the primary server, so if you have multiple backup servers, it needs a direct connection.
 
 Note that the ability to watch live logs for active jobs requires a direct web socket connection to the server running the job.  For that feature, this setting has no effect (it always attempts to connect directly).
+
+### web_base_path
+
+If Cronicle is served from a subpath by a reverse proxy, set this to the external path prefix.  For example, if users load Cronicle at `https://example.com/services/cronicle/`, set this to `/services/cronicle`.  The proxy should strip this prefix before forwarding requests to Cronicle, so Cronicle itself still receives requests at `/`, `/api` and `/socket.io`.
+
+This is only needed when the reverse proxy routes Cronicle under a path prefix instead of a dedicated hostname.  Keep [web_direct_connect](Configuration.md#web_direct_connect) set to `false` for this setup.
 
 ### web_socket_use_hostnames
 

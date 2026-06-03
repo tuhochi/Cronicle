@@ -18,11 +18,27 @@ app.extend({
 		schedule_group_by: 'category'
 	},
 	
+	getBasePath: function() {
+		// Optional external URL prefix for reverse proxies that strip it before Cronicle.
+		var path = (window.config && config.web_base_path) ? config.web_base_path : '';
+		if (!path && location.pathname && (location.pathname != '/')) {
+			path = location.pathname.replace(/\/(?:index\.html)?$/, '').replace(/\/+$/, '');
+		}
+		path = (path || '').toString().replace(/\/+$/, '');
+		if (path && !path.match(/^\//)) path = '/' + path;
+		if (path == '/') path = '';
+		return path;
+	},
+	
+	getSocketIOPath: function() {
+		return ((window.config && config.web_direct_connect) ? '' : this.getBasePath()) + '/socket.io';
+	},
+	
 	receiveConfig: function(resp) {
 		// receive config from server
 		if (resp.code) {
 			app.showProgress( 1.0, "Waiting for master server..." );
-			setTimeout( function() { load_script( '/api/app/config' ); }, 1000 );
+			setTimeout( function() { load_script( app.getBasePath() + '/api/app/config' ); }, 1000 );
 			return;
 		}
 		delete resp.code;
@@ -79,7 +95,7 @@ app.extend({
 		for (var idx = 0, len = this.preload_images.length; idx < len; idx++) {
 			var filename = '' + this.preload_images[idx];
 			var img = new Image();
-			img.src = '/images/'+filename;
+			img.src = this.getBasePath() + '/images/'+filename;
 		}
 		
 		// populate prefs for first time user
@@ -230,7 +246,7 @@ app.extend({
 	doExternalLogin: function() {
 		// login using external user management system
 		// Force API to hit current page hostname vs. master server, so login redirect URL reflects it
-		app.api.post( '/api/user/external_login', { cookie: document.cookie }, function(resp) {
+		app.api.post( app.getBasePath() + '/api/user/external_login', { cookie: document.cookie }, function(resp) {
 			if (resp.user) {
 				Debug.trace("User Session Resume: " + resp.username + ": " + resp.session_id);
 				app.hideProgress();
@@ -279,6 +295,7 @@ app.extend({
 		
 		var socket = this.socket = io( url, {
 			// forceNew: true,
+			path: this.getSocketIOPath(),
 			transports: config.socket_io_transports || ['websocket'],
 			reconnection: false,
 			reconnectionDelay: 1000,
@@ -520,16 +537,18 @@ app.extend({
 		// set new master hostname, update stuff
 		Debug.trace("New Master Hostname: " + hostname);
 		this.masterHostname = hostname;
+		var base_api_uri = config.base_api_uri || '/api';
+		var proxied_base_api_uri = this.getBasePath() + base_api_uri;
 		
 		if (config.web_direct_connect) {
-			this.base_api_url = this.proto + this.masterHostname + ':' + this.port + config.base_api_uri;
+			this.base_api_url = this.proto + this.masterHostname + ':' + this.port + base_api_uri;
 			if (!config.web_socket_use_hostnames && this.servers && this.servers[this.masterHostname] && this.servers[this.masterHostname].ip) {
 				// use ip instead of hostname if available
-				this.base_api_url = this.proto + this.servers[this.masterHostname].ip + ':' + this.port + config.base_api_uri;
+				this.base_api_url = this.proto + this.servers[this.masterHostname].ip + ':' + this.port + base_api_uri;
 			}
 		}
 		else {
-			this.base_api_url = this.proto + location.host + config.base_api_uri;
+			this.base_api_url = this.proto + location.host + proxied_base_api_uri;
 		}
 		
 		Debug.trace("API calls now going to: " + this.base_api_url);

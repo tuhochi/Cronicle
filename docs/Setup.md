@@ -112,6 +112,8 @@ Note that Web UI needs to make API calls and open [WebSocket](https://en.wikiped
 
 You must set the [web_direct_connect](Configuration.md#web_direct_connect) configuration property to `true`.  This ensures that the Web UI will make API and WebSocket connections directly to the primary server, rather than via the load balancer hostname.
 
+For a single Cronicle server behind a reverse proxy, keep [web_direct_connect](Configuration.md#web_direct_connect) set to `false`.  If the proxy serves Cronicle under a subpath such as `/services/cronicle`, set [web_base_path](Configuration.md#web_base_path) to that prefix and configure the proxy to strip the prefix before forwarding to Cronicle.
+
 ### Ops Notes
 
 For teams setting up multi-server clusters, here are some operational concerns to keep in mind:

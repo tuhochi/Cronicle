@@ -79,6 +79,7 @@ For overriding configuration properties by environment variable, you can specify
 | `CRONICLE_email_from` | `cronicle@mycompany.com` | Override the [email_from](Configuration.md#email_from) configuration property. |
 | `CRONICLE_smtp_hostname` | `mail.mycompany.com` | Override the [smtp_hostname](Configuration.md#smtp_hostname) configuration property. |
 | `CRONICLE_secret_key` | `CorrectHorseBatteryStaple` | Override the [secret_key](Configuration.md#secret_key) configuration property. |
+| `CRONICLE_web_base_path` | `/services/cronicle` | Override the [web_base_path](Configuration.md#web_base_path) configuration property. |
 | `CRONICLE_web_socket_use_hostnames` | `1` | Override the [web_socket_use_hostnames](Configuration.md#web_socket_use_hostnames) configuration property. |
 | `CRONICLE_server_comm_use_hostnames` | `1` | Override the [server_comm_use_hostnames](Configuration.md#server_comm_use_hostnames) configuration property. |
 | `CRONICLE_WebServer__http_port` | `80` | Override the `http_port` property *inside* the [WebServer](Configuration.md#web-server-configuration) object. |
